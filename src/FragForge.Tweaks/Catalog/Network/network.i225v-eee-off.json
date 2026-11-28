@@ -1,0 +1,81 @@
+{
+  "id": "network.i225v-eee-off",
+  "category": "Network",
+  "title": {
+    "es-MX": "Desactivar EEE en Intel I225-V",
+    "en-US": "Disable EEE on Intel I225-V"
+  },
+  "description": {
+    "es-MX": "Desactiva Energy Efficient Ethernet en el Intel I225-V escribiendo la propiedad avanzada «*EEE» por su RegistryKeyword. Solo se aplica si el adaptador enumera el valor; si no lo expone, el tweak es No aplicable. El adaptador puede reiniciarse y la conexión se corta unos segundos.",
+    "en-US": "Disables Energy Efficient Ethernet on the Intel I225-V by writing the «*EEE» advanced property through its RegistryKeyword. It only applies if the adapter enumerates the value; if the adapter does not expose it, the tweak is Not applicable. The adapter may restart and the connection drops for a few seconds."
+  },
+  "evidence": "Low",
+  "risk": "Moderate",
+  "requiresReboot": false,
+  "requiresAdmin": true,
+  "conditions": [
+    {
+      "type": "windows",
+      "parameters": {
+        "minBuild": 26100,
+        "maxBuild": 26299,
+        "architecture": "X64"
+      }
+    },
+    {
+      "type": "adapter",
+      "parameters": {
+        "hardwareIdContains": "DEV_15F3",
+        "physicalOnly": true
+      }
+    }
+  ],
+  "actions": [
+    {
+      "kind": "NetAdapterProperty",
+      "parameters": {
+        "hardwareIdContains": "DEV_15F3",
+        "properties": [
+          {
+            "keyword": "*EEE",
+            "value": [
+              "0"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "tags": [
+    "competitive",
+    "opt-in",
+    "network"
+  ],
+  "profiles": [
+    "Competitive",
+    "Advanced"
+  ],
+  "conflictsWith": [],
+  "dependsOn": [],
+  "expectedImpact": {
+    "fps": "None",
+    "1%lows": "None",
+    "inputLatency": "None",
+    "network": "Local al enlace: EEE puede añadir latencia de salida de baja potencia. No reduce el ping a Internet ni aumenta FPS. El corte de unos segundos al aplicar es real y esperado.",
+    "boot": "None",
+    "thermals": "None"
+  },
+  "references": [
+    "https://learn.microsoft.com/en-us/powershell/module/netadapter/set-netadapteradvancedproperty",
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/energy-efficient-ethernet"
+  ],
+  "notes": {
+    "es-MX": "Solo el I225-V (se identifica por hardware ID DEV_15F3, no por la descripción ni por el nombre de la conexión). Al escribir la propiedad el controlador puede reiniciar el adaptador: la conexión se corta unos segundos y la partida en curso se pierde. El valor se escribe solo si el adaptador lo enumera en ValidRegistryValues. La propiedad se lee por RegistryKeyword (*EEE), nunca por su nombre visible, así que funciona igual en es-MX y en en-US. El revert restaura el valor capturado.",
+    "en-US": "I225-V only (identified by hardware ID DEV_15F3, not by the description or the connection name). Writing the property may make the driver restart the adapter: the connection drops for a few seconds and the match in progress is lost. The value is only written if the adapter enumerates it in ValidRegistryValues. The property is read by RegistryKeyword (*EEE), never by its visible name, so it behaves the same in es-MX and en-US. Revert restores the captured value."
+  },
+  "whenNotToApply": {
+    "es-MX": "No aplicar con una partida en curso ni con el modo sesión activo: el enlace se reinicia y la conexión se corta. No aplicar si la red no es estable o si el adaptador no expone *EEE. No esperar menor ping a Internet: el efecto es local al enlace.",
+    "en-US": "Do not apply during a match or with session mode active: the link restarts and the connection drops. Do not apply if the network is unstable or if the adapter does not expose *EEE. Do not expect lower Internet ping: the effect is local to the link."
+  },
+  "restartsNetworkLink": true
+}

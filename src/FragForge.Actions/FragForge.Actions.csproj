@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../FragForge.Core/FragForge.Core.csproj" />
+    <PackageReference Include="System.Management" />
+    <PackageReference Include="System.Diagnostics.PerformanceCounter" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Measurement/presentmon-allowlist.json" />
+  </ItemGroup>
+</Project>
